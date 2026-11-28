@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HypeDrop</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE Apple product page: calm, exact, one memorable motion
+   IDEA the stage is the product shot; a Dynamic Island on it morphs from a pill into the winning brand
+   PICTURE the concert stage with its LED wall, the island bouncing open on every sold peak, the live hype line below
+   COLOUR off-white #f5f5f7 page, white cards, ink #1d1d1f, grey #6e6e73, one blue #0071e3; dark mode black, #1c1c1e, #2997ff
+   TYPE system SF on Apple devices, Inter elsewhere; tight tracking on headlines
+   LAYOUT centred hero, stage full width, then hype and auction side by side, settings as grouped lists; phone stacks in that order */
+:root{color-scheme:light dark;--bg:light-dark(#f5f5f7,#000);--card:light-dark(#fff,#1c1c1e);--ink:light-dark(#1d1d1f,#f5f5f7);--sub:light-dark(#6e6e73,#a1a1a6);--line:light-dark(#d2d2d7,#38383a);--fill:light-dark(#f2f2f7,#2c2c2e);--seg:light-dark(#fff,#636366);--accent:light-dark(#0071e3,#2997ff);--spring:cubic-bezier(.34,1.56,.64,1)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+:root{--spring:linear(0,.009,.035 2.1%,.141,.281 6.7%,.723 12.9%,.938 16.7%,1.017,1.077,1.121,1.149 24.3%,1.159,1.163,1.161,1.154 29.9%,1.129 32.8%,1.051 39.6%,1.017 43.1%,.991,.977 51%,.974 53.8%,.975 57.1%,.997 69.8%,1.003 76.9%,1.004 83.8%,1)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.47 -apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+.wrap{max-width:1120px;margin:0 auto;padding-left:max(4vw,16px);padding-right:max(4vw,16px)}
+h1,h2,h3{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display",Inter,"Helvetica Neue",Arial,sans-serif;margin:0;text-wrap:balance}
+.hero{text-align:center;padding:clamp(48px,8vw,96px) 0 clamp(28px,4vw,44px)}
+.hero h1{font-size:clamp(52px,8vw,88px);font-weight:700;letter-spacing:-.035em;line-height:1.02}
+.hero p{font-size:clamp(21px,2.6vw,28px);font-weight:500;letter-spacing:-.01em;line-height:1.2;margin:14px auto 0;max-width:24ch}
+.hero small{display:block;color:var(--sub);font-size:15px;margin-top:16px}
+.rise{animation:rise .9s var(--spring) both}
+.rise.d1{animation-delay:.1s}.rise.d2{animation-delay:.2s}.rise.d3{animation-delay:.3s}
+@keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+.stage{position:relative;aspect-ratio:16/9;border-radius:28px;overflow:hidden;background:#000}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.island{position:absolute;top:16px;left:50%;transform:translateX(-50%);height:40px;width:190px;max-width:calc(100% - 24px);border-radius:999px;background:rgba(255,255,255,.95);color:#1d1d1f;display:flex;align-items:center;gap:10px;padding:0 14px 0 6px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.35);transition:width .7s var(--spring),height .7s var(--spring),padding .5s ease}
+.island[data-s=bid]{width:300px;height:52px}
+.island[data-s=pub]{width:320px;height:52px}
+.island[data-s=win]{width:350px;height:64px;padding-left:8px}
+.island i{flex:none;width:28px;height:28px;border-radius:50%;background:var(--accent);transform:scale(.4);transition:transform .6s var(--spring),width .6s var(--spring),height .6s var(--spring)}
+.island[data-s=bid] i{width:38px;height:38px}
+.island[data-s=win] i{width:48px;height:48px}
+.island .tx{display:flex;flex-direction:column;line-height:1.15;white-space:nowrap;overflow:hidden}
+.island b,.island span{display:block;opacity:0;transform:translateY(-8px);transition:opacity .35s ease,transform .5s var(--spring);overflow:hidden;text-overflow:ellipsis}
+.island b{font-size:15px;font-weight:600;letter-spacing:-.01em}
+.island span{font-size:13px;color:#6e6e73;font-variant-numeric:tabular-nums}
+.island[data-s=win] b{font-size:17px}
+.island.in i{transform:scale(1)}
+.island.in b{opacity:1;transform:none;transition-delay:.1s}
+.island.in span{opacity:1;transform:none;transition-delay:.18s}
+.bar{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:center;justify-content:center;margin:20px 0 0}
+.pill{font-family:inherit;font-size:17px;font-weight:600;line-height:1;border:0;border-radius:999px;padding:12px 22px;min-height:44px;cursor:pointer;background:var(--accent);color:#fff;min-width:120px;transition:transform .4s var(--spring)}
+.pill:active{transform:scale(.95)}
+.textbtn{font-family:inherit;font-size:17px;font-weight:500;line-height:1;background:none;border:0;color:var(--accent);padding:12px 6px;min-height:44px;cursor:pointer}
+.upl{position:relative;display:inline-flex;align-items:center;color:var(--accent);font-weight:500;min-height:44px;cursor:pointer;padding:0 6px}
+.seg{display:inline-flex;background:var(--fill);border-radius:10px;padding:2px}
+.seg button{font-family:inherit;font-size:15px;font-weight:600;line-height:1;border:0;background:none;color:var(--ink);padding:10px 16px;min-height:40px;border-radius:8px;cursor:pointer;transition:background .3s ease}
+.seg button[aria-pressed=true]{background:var(--seg);box-shadow:0 1px 4px rgba(0,0,0,.15)}
+.seg button:disabled{opacity:.35;cursor:not-allowed}
+button:focus-visible,.upl:focus-within,input:focus-visible,.switch:focus-within{outline:3px solid color-mix(in srgb,var(--accent) 55%,transparent);outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;opacity:0}
+.status{text-align:center;color:var(--sub);min-height:24px;margin:8px 0 0;font-size:15px}
+.grid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:20px;margin-top:36px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin-top:20px}
+.card{background:var(--card);border-radius:22px;padding:24px}
+.card h2{font-size:21px;font-weight:600;letter-spacing:-.01em}
+.head{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.hv{font-size:clamp(40px,5vw,52px);font-weight:600;letter-spacing:-.03em;font-variant-numeric:tabular-nums;line-height:1}
+.sub{color:var(--sub);font-size:15px;margin:6px 0 0;min-height:22px}
+.fig{position:relative;height:200px;margin-top:14px}
+.fig canvas{position:absolute;inset:0;width:100%;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--sub);margin-top:10px}
+.legend em{font-style:normal;display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:0}
+.state{font-size:15px;color:var(--sub);margin:6px 0 16px;min-height:44px}
+.bids{display:grid;gap:14px}
+.bid{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;font-size:15px}
+.bid .nm{font-weight:500}
+.bid .amt{text-align:right;font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap}
+.bid .tr{grid-column:1/3;height:8px;border-radius:999px;background:var(--fill);overflow:hidden}
+.bid .tr u{display:block;height:100%;border-radius:999px;width:0;transition:width .8s var(--spring)}
+.bid.out .nm,.bid.out .amt{color:var(--sub)}
+.bid .why{grid-column:1/3;font-size:13px;color:var(--sub);margin-top:-4px}
+.list{margin-top:10px}
+.row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.row:first-child{border-top:0}
+.dot{width:12px;height:12px;border-radius:50%}
+.row small{display:block;color:var(--sub);font-size:13px;line-height:1.35}
+.money{display:flex;align-items:center;gap:4px;background:var(--fill);border-radius:10px;padding:0 10px;width:112px}
+.money input{width:100%;border:0;background:none;font-family:inherit;font-size:17px;font-weight:500;color:var(--ink);text-align:right;min-height:40px;font-variant-numeric:tabular-nums}
+.money input:focus{outline:none}
+.money span{color:var(--sub)}
+.rrow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid var(--line);min-height:60px}
+.rrow:first-of-type{border-top:0}
+.stepper{display:inline-flex;align-items:center;background:var(--fill);border-radius:10px}
+.stepper button{border:0;background:none;color:var(--ink);font-family:inherit;font-size:22px;font-weight:500;line-height:1;width:44px;height:40px;cursor:pointer}
+.stepper output{min-width:28px;text-align:center;font-weight:600;font-variant-numeric:tabular-nums}
+.switch{position:relative;display:inline-block;width:51px;height:31px;flex:none}
+.switch input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}
+.switch span{position:absolute;inset:0;border-radius:999px;background:var(--line);transition:background .25s ease;pointer-events:none}
+.switch span::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.25);transition:transform .45s var(--spring)}
+.switch input:checked+span{background:#34c759}
+.switch input:checked+span::after{transform:translateX(20px)}
+.foot{font-size:13px;color:var(--sub);margin:12px 0 0}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px;margin-top:16px;padding:0;list-style:none}
+.gal li{background:var(--card);border-radius:18px;overflow:hidden;animation:rise .7s var(--spring) both}
+.gal img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}
+.gal div{padding:12px 14px 14px}
+.gal b{display:block;font-weight:600}
+.gal small{color:var(--sub);font-size:13px}
+.sec{padding:clamp(56px,8vw,96px) 0 0}
+.sec>h2,.sec .wrap>h2{font-size:clamp(32px,4.6vw,48px);font-weight:700;letter-spacing:-.03em;line-height:1.08;text-align:center}
+.lead{text-align:center;color:var(--sub);font-size:19px;margin:10px auto 0;max-width:40ch}
+.figs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;margin:36px 0 28px;text-align:center}
+.figs b{display:block;font-size:clamp(30px,4.2vw,44px);font-weight:600;letter-spacing:-.03em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.figs span{color:var(--sub);font-size:15px}
+.tbl{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{padding:12px 8px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap;font-variant-numeric:tabular-nums}
+th{color:var(--sub);font-weight:500;font-size:13px}
+th:first-child,td:first-child{text-align:left}
+tr:last-child td{border-bottom:0}
+.outline{font-family:inherit;font-size:17px;font-weight:600;line-height:1;border:1px solid var(--accent);color:var(--accent);background:none;border-radius:999px;padding:12px 22px;min-height:44px;cursor:pointer;margin-top:18px}
+.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px;margin-top:36px}
+.cols h3,.two h3{font-size:21px;font-weight:600;letter-spacing:-.01em;margin-bottom:6px}
+.cols p{margin:0;color:var(--sub)}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin-top:36px}
+.two ul{margin:8px 0 0;padding-left:20px;color:var(--sub)}
+.two li{margin-bottom:6px}
+footer{color:var(--sub);font-size:13px;text-align:center;padding:56px 0 40px}
+@media(max-width:860px){.grid,.grid2{grid-template-columns:minmax(0,1fr)}.figs{grid-template-columns:repeat(2,minmax(0,1fr))}.cols,.two{grid-template-columns:minmax(0,1fr);gap:20px}.stage{border-radius:20px}}
+@media(max-width:600px){.card{padding:20px}table{font-size:13px}th,td{padding:8px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0}.stack td::before{content:attr(data-l);color:var(--sub)}.island[data-s=win]{height:58px}.island[data-s=win] i{width:40px;height:40px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.probe{position:absolute;width:0;height:0;overflow:hidden}
+</style>
+</head>
+<body>
+<header class="wrap hero">
+  <h1 class="rise">HypeDrop</h1>
+  <p class="rise d1">Cele mai intense secunde ale unui concert, licitate în timp real.</p>
+  <small class="rise d2">Prototip pentru HACKSTAGE 2026, secțiunea Brand Partnerships</small>
+</header>
+
+<main class="wrap">
+  <div class="stage rise d3">
+    <canvas id="st" width="960" height="540" aria-label="Scena concertului cu ecranul LED"></canvas>
+    <div class="island" id="isl" data-s="idle" aria-live="polite"><i id="islDot"></i><div class="tx"><b id="islA"></b><span id="islB"></span></div></div>
+  </div>
+  <div class="bar">
+    <button class="pill" id="play" type="button">Pauză</button>
+    <div class="seg" role="group" aria-label="Viteza demo-ului">
+      <button type="button" data-v="1" aria-pressed="true">1x</button>
+      <button type="button" data-v="2" aria-pressed="false">2x</button>
+      <button type="button" data-v="4" aria-pressed="false">4x</button>
+    </div>
+    <button class="textbtn" id="restart" type="button">De la capăt</button>
+    <label class="upl"><input class="sr" type="file" id="vf" accept="video/*" aria-label="Încarcă un clip de concert">Încearcă cu un clip de concert</label>
+    <button class="textbtn" id="demo" type="button" hidden>Revino la demo</button>
+  </div>
+  <p class="status" id="status" aria-live="polite"></p>
+
+  <div class="grid">
+    <section class="card" aria-label="Scorul de hype">
+      <div class="head"><h2>Hype</h2><span class="hv" id="hv">0,00</span></div>
+      <p class="sub" id="pred"></p>
+      <div class="fig"><canvas id="ch" aria-label="Scorul de hype din ultimele 30 de secunde"></canvas></div>
+      <div class="legend"><span><em style="background:var(--accent)"></em>Moment vândut, în culoarea brandului</span><span><em style="border:2px solid var(--sub)"></em>Vârf rămas al publicului</span><span>Linia punctată e pragul de vârf</span></div>
+    </section>
+    <section class="card" aria-label="Licitația">
+      <h2>Licitația</h2>
+      <p class="state" id="aucState" aria-live="polite"></p>
+      <div class="bids" id="bids"></div>
+    </section>
+  </div>
+
+  <div class="grid2">
+    <section class="card" aria-label="Brandurile">
+      <h2>Brandurile</h2>
+      <p class="sub">Fiecare își setează dinainte hype-ul minim, oferta maximă și bugetul.</p>
+      <div class="list" id="brands"></div>
+    </section>
+    <section class="card" aria-label="Regulile artistului">
+      <h2>Regulile artistului</h2>
+      <div class="list">
+        <div class="rrow"><span>Momente sponsorizate pe concert</span><div class="stepper"><button type="button" id="capm" aria-label="Mai puține momente">−</button><output id="capv">4</output><button type="button" id="capp" aria-label="Mai multe momente">+</button></div></div>
+        <div class="rrow"><label for="floor">Preț minim pe moment</label><span class="money"><input type="number" id="floor" min="100" step="50" value="300"><span>€</span></span></div>
+        <div class="rrow"><label for="block">Fără sponsori în balade</label><span class="switch"><input type="checkbox" id="block" role="switch" checked><span></span></span></div>
+      </div>
+      <p class="foot">Artistul primește 20% din fiecare moment. Câștigătorul plătește a doua ofertă plus 10 €.</p>
+    </section>
+  </div>
+
+  <section class="sec" aria-label="Momente vândute">
+    <h2>Momente vândute</h2>
+    <p class="lead" id="logEmpty">Fiecare activare lasă o captură de pe ecran, cu ora, piesa și scorul.</p>
+    <ul class="gal" id="log"></ul>
+  </section>
+
+  <section class="sec" aria-label="Raport pentru sponsori">
+    <h2 id="rTitle">Încă niciun moment vândut</h2>
+    <p class="lead">Raportul se completează live. În demo, hype-ul e simulat pe un set de 96 de secunde, iar brandurile sunt fictive.</p>
+    <div class="figs" id="figs"></div>
+    <div class="card tbl">
+      <table class="stack">
+        <thead><tr><th>Brand</th><th>Momente</th><th>Hype mediu</th><th>Cheltuit</th><th>Preț mediu</th><th>Buget rămas</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+    <div style="text-align:center"><button class="outline" id="csv" type="button" hidden>Descarcă raportul CSV</button></div>
+  </section>
+
+  <section class="sec" aria-label="De ce">
+    <h2>De ce l-ar vrea fiecare</h2>
+    <div class="cols">
+      <div><h3>Festivalul</h3><p>Vinde ceva ce azi nu se vinde deloc: secundele de vârf. Un concert devine mai multe momente vandabile, nu un singur logo pe ecran toată seara.</p></div>
+      <div><h3>Sponsorul</h3><p>Plătește doar pentru momente care chiar se întâmplă, la hype-ul cerut, și primește dovada fiecăruia: captura, ora și scorul.</p></div>
+      <div><h3>Artistul</h3><p>Ia o cotă din fiecare moment vândut și decide câte momente se vând și ce piese rămân fără sponsori.</p></div>
+    </div>
+    <div class="two">
+      <div class="card"><h3>Ce face prototipul acum</h3><ul>
+        <li>În demo, anunță fiecare vârf cu 6 secunde înainte, pe baza structurii setului.</li>
+        <li>Cu un clip propriu, calculează hype-ul live din bas, schimbările de sunet și mișcare.</li>
+        <li>Rulează licitația după regulile brandurilor și ale artistului.</li>
+        <li>Simulează activarea pe LED, face captura și scoate raportul.</li></ul></div>
+      <div class="card"><h3>Ce adaugă versiunea completă</h3><ul>
+        <li>Semnal de la consola de sunet, camerele de pe scenă și setlist-ul real.</li>
+        <li>Comandă directă către ecranele LED, lumini și aplicația festivalului.</li>
+        <li>Coduri promo valabile 60 de secunde, trimise în aplicație pe vârf.</li>
+        <li>Facturare automată către branduri și plata cotei către artiști.</li></ul></div>
+    </div>
+  </section>
+</main>
+<footer class="wrap">HypeDrop, prototip pentru HACKSTAGE 2026. Vezi și al doilea prototip, <a href="aftermovie/" style="color:var(--accent)">Aftermovie AI</a>.</footer>
+<div class="probe" aria-hidden="true"><span id="pA" style="color:var(--accent)"></span><span id="pS" style="color:var(--sub)"></span><span id="pL" style="color:var(--line)"></span><span id="pI" style="color:var(--ink)"></span></div>
+
+<script>
+{
+const W=960,H=540,LEN=96,WIN=30;
+const $=id=>document.getElementById(id);
+const st=$('st'),c=st.getContext('2d');
+const led=document.createElement('canvas');led.width=112;led.height=44;const lx=led.getContext('2d');
+const grid=document.createElement('canvas');grid.width=grid.height=5;{const g=grid.getContext('2d');g.fillStyle='rgba(0,0,0,.65)';g.fillRect(4,0,1,5);g.fillRect(0,4,5,1)}
+const gridPat=c.createPattern(grid,'repeat');
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const FONT='-apple-system,BlinkMacSystemFont,"SF Pro Display",Inter,"Helvetica Neue",Arial,sans-serif';
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+const ease=x=>1-(1-clamp(x,0,1))**3;
+const eur=n=>Math.round(n).toLocaleString('ro-RO')+' €';
+const dec=n=>n.toFixed(2).replace('.',',');
+const mmss=x=>`${Math.floor(x/60)}:${String(Math.floor(x%60)).padStart(2,'0')}`;
+const status=m=>{$('status').textContent=m};
+function rrx(x,a,b,w,h,r){x.beginPath();if(x.roundRect)x.roundRect(a,b,w,h,r);else x.rect(a,b,w,h)}
+let COL={a:'#0071e3',s:'#6e6e73',l:'#d2d2d7',i:'#1d1d1f'};
+function readCols(){COL={a:getComputedStyle($('pA')).color,s:getComputedStyle($('pS')).color,l:getComputedStyle($('pL')).color,i:getComputedStyle($('pI')).color}}
+const alpha=(rgb,a)=>{const m=rgb.match(/[\d.]+/g);return m?`rgba(${m[0]},${m[1]},${m[2]},${a})`:rgb};
+
+const SONGS=[{n:'Intro',s:0,e:12},{n:'Piesa 1',s:12,e:28,d:[22]},{n:'Piesa 2',s:28,e:44,d:[38]},{n:'Baladă',s:44,e:58,slow:true},{n:'Piesa 3',s:58,e:76,d:[68]},{n:'Finalul',s:76,e:96,d:[84,91]}];
+const DROPS=SONGS.flatMap(s=>(s.d||[]).map(x=>({t:x,song:s.n,slow:false,peak:0.9+((x*7)%10)/100}))).concat([{t:52,song:'Baladă',slow:true,peak:0.82}]).sort((a,b)=>a.t-b.t);
+const songOf=x=>SONGS.find(s=>x>=s.s&&x<s.e)||SONGS[SONGS.length-1];
+function hypeAt(x){
+  let v=songOf(x).slow?0.28+0.05*Math.sin(x*0.9):0.3+0.04*Math.sin(x*1.7)+0.03*Math.sin(x*4.3);
+  for(const d of DROPS){const k=x-d.t;
+    if(k>-8&&k<0)v=Math.max(v,v+(d.peak-v)*((k+8)/8)**2.2);
+    else if(k>=0&&k<3)v=Math.max(v,d.peak-0.03*k+0.02*Math.sin(x*9));
+    else if(k>=3&&k<14)v=Math.max(v,v+(d.peak-0.08-v)*Math.exp(-(k-3)/1.6));}
+  return clamp(v,0,1);
+}
+const BR0=[
+  {n:'Nova Cola',col:'#ff3b30',max:900,budget:4000,minH:0.80,cap:3},
+  {n:'Pulse Energy',col:'#32ade6',max:700,budget:3000,minH:0.70,cap:3},
+  {n:'Orbit Mobile',col:'#af52de',max:1200,budget:3500,minH:0.88,cap:2},
+  {n:'Sunny Snacks',col:'#ffcc00',max:450,budget:2000,minH:0.60,cap:4}];
+let seed=11;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+const crowd=[0,1,2].map(r=>Array.from({length:16+r*4},(_,k)=>({x:(k+rnd()*0.8)/(16+r*4),s:0.85+rnd()*0.3,ph:rnd(),arm:rnd(),phone:rnd()})));
+const rules={cap:4,floor:300,block:true};
+let brands=[],t=8,h=0.3,playing=!reduce,speed=1,mode='demo',hist=[],marks=[],sold=[],done=new Set(),auc={phase:'idle',id:0},act=null,snap=null,lastAct=-99,ended=false,aid=0;
+
+function reset(t0){
+  brands=BR0.map(b=>Object.assign({},b,{left:b.budget,wins:0,spent:0,hs:0}));
+  t=t0;hist=[];marks=[];sold=[];done=new Set();auc={phase:'idle',id:++aid};act=null;snap=null;lastAct=-99;ended=false;
+  $('log').innerHTML='';$('logEmpty').hidden=false;renderBrands();lastBidKey='';
+}
+function prefill(){for(let x=Math.max(0,t-WIN);x<t;x+=0.1)hist.push({t:x,h:hypeAt(x)})}
+
+/* auction */
+function startAuction(d){
+  const a={phase:'bidding',id:++aid,t0:t,drop:d.t,song:d.song,peak:d.peak,bids:[],winner:null,price:0,reason:'',short:''};
+  if(d.slow&&rules.block){a.phase='none';a.reason=`${d.song}: artistul a ales fără sponsori aici. Vârful rămâne al publicului.`;a.short='Fără sponsori în baladă'}
+  else if(sold.length>=rules.cap){a.phase='none';a.reason=`S-a atins limita de ${rules.cap} momente sponsorizate pe concert. Vârful rămâne al publicului.`;a.short='Limita de momente atinsă'}
+  else{
+    for(const b of brands){
+      const why=b.left<rules.floor?'Buget epuizat':b.wins>=b.cap?'Și-a atins limita de momente':d.peak<b.minH?`Vrea hype de minim ${dec(b.minH)}`:'';
+      if(why){a.bids.push({b,amt:0,why});continue}
+      const fitK=clamp((d.peak-b.minH)/(1-b.minH+0.001),0,1);
+      a.bids.push({b,amt:Math.max(rules.floor,Math.round(Math.min(b.max,b.left)*(0.82+0.18*fitK)/10)*10),why:''});
+    }
+    a.bids.sort((x,y)=>y.amt-x.amt);
+    const ok=a.bids.filter(x=>!x.why);
+    if(!ok.length){a.phase='none';a.reason='Niciun brand nu îndeplinește condițiile pentru acest vârf.';a.short='Niciun brand eligibil'}
+    else{a.winner=ok[0];a.price=Math.min(ok[0].amt,Math.max(rules.floor,(ok[1]?ok[1].amt:rules.floor)+10))}
+  }
+  auc=a;
+}
+function activate(peak){
+  const a=auc;if(!a||a.phase==='idle'||a.phase==='done'||a.phase==='skipped')return;
+  if(a.winner){const b=a.winner.b;b.left-=a.price;b.wins++;b.spent+=a.price;b.hs+=peak;act={b,start:t,until:t+3};
+    sold.push({t,song:a.song,b,price:a.price,h:peak,img:null});marks.push({t,h:peak,col:b.col});snap={at:t+0.9,i:sold.length-1};a.phase='done'}
+  else{marks.push({t,h:peak,col:null});a.phase='skipped';a.until=t+3}
+  lastAct=t;
+}
+function histAt(x){for(let i=hist.length-1;i>=0;i--)if(hist[i].t<=x)return hist[i].h;return hist.length?hist[0].h:h}
+function maxSince(x){let m=h;for(let i=hist.length-1;i>=0&&hist[i].t>=x;i--)m=Math.max(m,hist[i].h);return m}
+function events(){
+  if(mode==='demo'){
+    DROPS.forEach((d,i)=>{
+      if(!done.has('a'+i)&&t>=d.t-6&&t<d.t){done.add('a'+i);startAuction(d)}
+      if(!done.has('b'+i)&&t>=d.t&&t<d.t+3){done.add('b'+i);activate(d.peak)}
+    });
+  }else{
+    const slope=h-histAt(t-2);
+    if(auc.phase==='idle'&&t-lastAct>6&&h>0.55&&slope>0.12)startAuction({t:t+2,song:'Clipul tău',slow:false,peak:Math.min(1,h+0.25)});
+    if((auc.phase==='bidding'||auc.phase==='won'||auc.phase==='none')&&t>=auc.drop)activate(maxSince(t-0.6));
+  }
+  if(auc.phase==='bidding'&&t-auc.t0>=1.5)auc.phase='won';
+  if(auc.phase==='done'&&(!act||t>act.until))auc={phase:'idle',id:++aid};
+  if(auc.phase==='skipped'&&t>auc.until)auc={phase:'idle',id:++aid};
+}
+
+/* stage */
+function drawLed(){
+  lx.fillStyle='#000';lx.fillRect(0,0,112,44);
+  if(act){
+    const k=t-act.start,nm=act.b.n;
+    lx.fillStyle=act.b.col;lx.globalAlpha=0.5+0.5*Math.abs(Math.cos(k*Math.PI*2));lx.fillRect(0,0,112,44);lx.globalAlpha=1;
+    let fs=20;lx.font=`700 ${fs}px ${FONT}`;while(lx.measureText(nm).width>104&&fs>8){fs--;lx.font=`700 ${fs}px ${FONT}`}
+    lx.fillStyle='#fff';lx.textAlign='center';lx.textBaseline='middle';const s=0.6+0.4*ease(k/0.25);
+    lx.save();lx.translate(56,23);lx.scale(s,s);lx.fillText(nm,0,0);lx.restore();
+  }else{
+    for(let k=0;k<28;k++){const v=clamp(h*0.8+0.22*Math.sin(t*6+k*0.7)+0.1*Math.sin(t*13+k*2.1),0.05,1),bh=v*40;lx.fillStyle=k%2?'#2997ff':'#ffffff';lx.fillRect(k*4,44-bh,3,bh)}
+  }
+}
+function drawStage(){
+  c.save();c.globalCompositeOperation='source-over';c.globalAlpha=1;
+  if(mode==='video'&&vid&&vid.videoWidth){
+    const s=Math.max(W/vid.videoWidth,H/vid.videoHeight),dw=vid.videoWidth*s,dh=vid.videoHeight*s;c.drawImage(vid,(W-dw)/2,(H-dh)/2,dw,dh);
+    if(act){drawLed();c.fillStyle='rgba(0,0,0,.6)';rrx(c,292,92,376,165,14);c.fill();c.imageSmoothingEnabled=false;c.drawImage(led,300,100,360,141);c.imageSmoothingEnabled=true;
+      c.fillStyle='#fff';c.font=`500 16px ${FONT}`;c.textAlign='center';c.fillText('Ecran LED, simulare',480,280)}
+  }else{
+    let g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#0b1428');g.addColorStop(0.6,'#05080f');g.addColorStop(1,'#020306');c.fillStyle=g;c.fillRect(0,0,W,H);
+    drawLed();c.fillStyle='#03050a';c.fillRect(190,76,580,230);c.imageSmoothingEnabled=false;c.drawImage(led,200,86,560,210);c.imageSmoothingEnabled=true;c.fillStyle=gridPat;c.save();c.translate(200,86);c.fillRect(0,0,560,210);c.restore();
+    c.save();c.globalCompositeOperation='lighter';
+    for(let k=0;k<6;k++){const x0=W*(0.1+k*0.16),sw=Math.sin(t*0.9+k)*120,a=0.035+0.2*h*h;c.fillStyle=k%2?`rgba(41,151,255,${a})`:`rgba(255,255,255,${a})`;c.beginPath();c.moveTo(x0-6,0);c.lineTo(x0+6,0);c.lineTo(x0+sw+70,H);c.lineTo(x0+sw-70,H);c.closePath();c.fill()}
+    c.restore();
+    c.fillStyle='#070b14';c.beginPath();c.moveTo(130,310);c.lineTo(830,310);c.lineTo(960,388);c.lineTo(0,388);c.closePath();c.fill();
+    c.fillStyle='#03050a';c.fillRect(0,388,W,H-388);
+    const bo=Math.abs(Math.sin(t*Math.PI*2))*7*h;c.fillStyle='#000';rrx(c,W/2-18,310-108-bo,36,84,14);c.fill();c.beginPath();c.arc(W/2,310-124-bo,15,0,7);c.fill();
+    c.strokeStyle='#000';c.lineCap='round';c.lineWidth=9;c.beginPath();c.moveTo(W/2+14,310-92-bo);c.lineTo(W/2+30,310-126-bo);c.moveTo(W/2-10,310-28-bo);c.lineTo(W/2-14,310);c.moveTo(W/2+10,310-28-bo);c.lineTo(W/2+14,310);c.stroke();
+    crowd.forEach((row,r)=>{const base=[408,458,516][r],sc=[0.8,1.1,1.5][r],col=['#1a2438','#0e1424','#020306'][r];row.forEach(q=>{
+      const bob=Math.abs(Math.sin((t*2+q.ph)*Math.PI))*10*sc*(0.3+h),cx=q.x*W,cy=base-bob,rad=13*sc*q.s;
+      c.fillStyle=col;c.beginPath();c.arc(cx,cy,rad,0,7);c.fill();c.fillRect(cx-rad*1.3,cy+rad*0.6,rad*2.6,H);
+      if(q.arm<h){c.strokeStyle=col;c.lineWidth=rad*0.45;c.beginPath();c.moveTo(cx+rad*0.8,cy+rad);c.lineTo(cx+rad*1.5,cy-rad*2.4-bob*0.6);c.stroke();
+        if(q.phone<h-0.35){c.fillStyle='#ffffff';c.fillRect(cx+rad*1.2,cy-rad*3.4-bob*0.6,rad*0.55,rad*0.8)}}})});
+  }
+  if(act&&t-act.start<0.35){c.fillStyle=`rgba(255,255,255,${0.55*(1-(t-act.start)/0.35)})`;c.fillRect(0,0,W,H)}
+  c.restore();
+}
+
+/* chart */
+const ch=$('ch'),cx=ch.getContext('2d');let CW=0,CH=0;
+const chartObs=new ResizeObserver(()=>{const r=ch.getBoundingClientRect(),d=window.devicePixelRatio||1;CW=r.width;CH=r.height;ch.width=Math.max(1,Math.round(CW*d));ch.height=Math.max(1,Math.round(CH*d));cx.setTransform(d,0,0,d,0,0)});chartObs.observe(ch);
+function drawChart(){
+  if(!CW)return;
+  const L=34,R=12,T=14,B=26,pw=CW-L-R,ph=CH-T-B,t0=t-WIN,X=x=>L+(x-t0)/WIN*pw,Y=v=>T+(1-v)*ph;
+  cx.clearRect(0,0,CW,CH);cx.font=`13px ${FONT}`;cx.lineWidth=1;cx.strokeStyle=COL.l;cx.fillStyle=COL.s;cx.textAlign='right';cx.textBaseline='middle';
+  [0,0.5,1].forEach(v=>{cx.beginPath();cx.moveTo(L,Y(v));cx.lineTo(L+pw,Y(v));cx.stroke();cx.fillText(v.toFixed(1).replace('.',','),L-8,Y(v))});
+  cx.textAlign='center';cx.textBaseline='top';const step=CW<520?15:10;
+  for(let s=Math.ceil(Math.max(0,t0)/step)*step;s<=t;s+=step)cx.fillText(mmss(s),clamp(X(s),L+14,L+pw-14),T+ph+8);
+  cx.setLineDash([4,5]);cx.strokeStyle=COL.s;cx.beginPath();cx.moveTo(L,Y(0.75));cx.lineTo(L+pw,Y(0.75));cx.stroke();cx.setLineDash([]);
+  cx.save();cx.beginPath();cx.rect(L,0,pw,CH);cx.clip();
+  const pts=hist.filter(p=>p.t>=t0-0.3);
+  if(pts.length>1){
+    const g=cx.createLinearGradient(0,T,0,T+ph);g.addColorStop(0,alpha(COL.a,0.22));g.addColorStop(1,alpha(COL.a,0));
+    cx.beginPath();cx.moveTo(X(pts[0].t),Y(0));pts.forEach(p=>cx.lineTo(X(p.t),Y(p.h)));cx.lineTo(X(pts[pts.length-1].t),Y(0));cx.closePath();cx.fillStyle=g;cx.fill();
+    cx.beginPath();pts.forEach((p,k)=>k?cx.lineTo(X(p.t),Y(p.h)):cx.moveTo(X(p.t),Y(p.h)));cx.strokeStyle=COL.a;cx.lineWidth=2.5;cx.lineJoin='round';cx.stroke();
+    const lp=pts[pts.length-1];cx.beginPath();cx.arc(X(lp.t),Y(lp.h),4.5,0,7);cx.fillStyle=COL.a;cx.fill();
+  }
+  marks.filter(m=>m.t>=t0).forEach(m=>{cx.beginPath();cx.arc(X(m.t),Y(m.h),7,0,7);if(m.col){cx.fillStyle=m.col;cx.fill();cx.strokeStyle=COL.i==='rgb(29, 29, 31)'?'#fff':'#1c1c1e';cx.lineWidth=2.5;cx.stroke()}else{cx.strokeStyle=COL.s;cx.lineWidth=2;cx.stroke()}});
+  cx.restore();
+  cx.textAlign='left';cx.textBaseline='bottom';cx.fillStyle=COL.s;cx.fillText('prag de vârf',L+6,Y(0.75)-4);
+}
+
+/* island: morphs only when its state key changes; text drops in offset */
+const isl=$('isl');let islKey='';
+function island(){
+  let s='idle',key,A,B,col='';
+  const a=auc;
+  if(a.phase==='bidding'){s='bid';key='bid'+a.id;A='Licitație deschisă';B=`vârf în ${Math.max(0,a.drop-t).toFixed(1).replace('.',',')} s`}
+  else if((a.phase==='won'||a.phase==='done')&&a.winner){s='win';key='win'+a.id;col=a.winner.b.col;A=a.winner.b.n;B=a.phase==='done'?`pe ecran acum, ${eur(a.price)}`:`câștigă cu ${eur(a.price)}`}
+  else if(a.phase==='none'||a.phase==='skipped'){s='pub';key='pub'+a.id;col='#8e8e93';A='Moment al publicului';B=a.short}
+  else{const sn=mode==='demo'?songOf(t).n:'Clipul tău';key='idle'+sn;A=sn;B=`${mmss(t)}, hype ${dec(h)}`}
+  if(key!==islKey){
+    islKey=key;isl.dataset.s=s;isl.classList.remove('in');$('islDot').style.background=col||'';
+    $('islA').textContent=A;$('islB').textContent=B;void isl.offsetWidth;isl.classList.add('in');
+  }else $('islB').textContent=B;
+}
+
+/* panels */
+function renderBrands(){
+  $('brands').innerHTML=brands.map((b,i)=>`<div class="row"><span class="dot" style="background:${b.col}"></span><div><strong>${b.n}</strong><small id="bs${i}"></small></div><label class="money"><span class="sr">Oferta maximă ${b.n}, în euro</span><input type="number" id="mx${i}" min="100" step="50" value="${b.max}"><span>€</span></label></div>`).join('');
+  brands.forEach((b,i)=>$('mx'+i).addEventListener('change',e=>{b.max=Math.max(100,Math.round(+e.target.value)||b.max);e.target.value=b.max}));
+}
+function updateBrands(){brands.forEach((b,i)=>{$('bs'+i).textContent=`Hype minim ${dec(b.minH)}, ${b.wins} din ${b.cap} momente, buget rămas ${eur(b.left)}`})}
+let lastBidKey='',lastBidId=-1;
+function renderAuction(){
+  const a=auc,s=$('aucState'),el=$('bids');
+  if(a.phase==='idle'){s.textContent=sold.length>=rules.cap?`S-a atins limita de ${rules.cap} momente pe concert. Restul vârfurilor rămân ale publicului.`:ended?'Concertul s-a încheiat.':'Aștept următorul vârf de hype.';if(lastBidKey){el.innerHTML='';lastBidKey=''}return}
+  s.textContent=a.phase==='bidding'?`Licitație pentru vârful din ${a.song}. Hype estimat ${dec(a.peak)}.`:a.phase==='won'?`${a.winner.b.n} câștigă și plătește ${eur(a.price)}.`:a.phase==='done'?`Pe ecran acum: ${a.winner.b.n}, pentru ${eur(a.price)}.`:a.reason;
+  const key=a.id+(a.phase==='bidding'?'':'f');
+  if(key===lastBidKey)return;
+  const first=lastBidId!==a.id;lastBidKey=key;lastBidId=a.id;
+  const mx=Math.max(1,...brands.map(b=>b.max)),fin=a.phase!=='bidding';
+  el.innerHTML=a.bids.map((x,k)=>{const win=fin&&a.winner&&a.winner.b===x.b;
+    return x.why?`<div class="bid out"><span class="nm">${x.b.n}</span><span class="amt">–</span><span class="why">${x.why}</span></div>`
+    :`<div class="bid"><span class="nm">${win?'✓ ':''}${x.b.n}</span><span class="amt">${eur(x.amt)}</span><span class="tr"><u data-w="${(x.amt/mx*100).toFixed(1)}" style="background:${x.b.col};transition-delay:${k*0.08}s"></u></span></div>`}).join('');
+  const us=el.querySelectorAll('u[data-w]');
+  if(first){requestAnimationFrame(()=>requestAnimationFrame(()=>us.forEach(u=>u.style.width=u.dataset.w+'%')))}else us.forEach(u=>{u.style.transition='none';u.style.width=u.dataset.w+'%'});
+}
+function report(){
+  const rev=sold.reduce((s,x)=>s+x.price,0),n=sold.length;
+  $('rTitle').textContent=n?`${n} ${n===1?'moment vândut':'momente vândute'}. ${eur(rev)} încasați.`:'Încă niciun moment vândut';
+  const avgH=n?sold.reduce((s,x)=>s+x.h,0)/n:0;
+  $('figs').innerHTML=[[eur(rev),'încasări din momente'],[eur(rev*0.2),'cota artistului'],[`${n} din ${rules.cap}`,'momente vândute'],[n?dec(avgH):'–','hype mediu la activare']].map(f=>`<div><b>${f[0]}</b><span>${f[1]}</span></div>`).join('');
+  $('rows').innerHTML=brands.map(b=>`<tr><td data-l="Brand">${b.n}</td><td data-l="Momente">${b.wins}</td><td data-l="Hype mediu">${b.wins?dec(b.hs/b.wins):'–'}</td><td data-l="Cheltuit">${eur(b.spent)}</td><td data-l="Preț mediu">${b.wins?eur(b.spent/b.wins):'–'}</td><td data-l="Buget rămas">${eur(b.left)}</td></tr>`).join('');
+  $('csv').hidden=!((dl||!inClaude)&&n);
+}
+function ui(){
+  readCols();
+  $('hv').textContent=dec(h);
+  let pr;
+  if(auc.phase==='bidding'||auc.phase==='won'||auc.phase==='none')pr=`Vârf prezis în ${Math.max(0,auc.drop-t).toFixed(1).replace('.',',')} secunde.`;
+  else if(act)pr=`Pe ecran acum: ${act.b.n}.`;
+  else pr=!playing?(ended?'Concertul s-a încheiat. Raportul e mai jos.':'Pe pauză.'):mode==='demo'?'Ascult setul și caut următorul drop.':'Analizez sunetul și mișcarea.';
+  $('pred').textContent=pr;
+  renderAuction();updateBrands();report();
+}
+function takeSnap(){
+  const s=snap;snap=null;const x=sold[s.i];if(!x)return;
+  const k=document.createElement('canvas');k.width=384;k.height=216;k.getContext('2d').drawImage(st,0,0,384,216);
+  try{x.img=k.toDataURL('image/jpeg',0.75)}catch(e){}
+  const li=document.createElement('li');
+  if(x.img){const im=document.createElement('img');im.src=x.img;im.alt=`${x.b.n} pe ecranul LED`;li.appendChild(im)}
+  const d=document.createElement('div'),b=document.createElement('b'),sm=document.createElement('small');
+  b.textContent=`${x.b.n}, ${eur(x.price)}`;sm.textContent=`${x.song}, ${mmss(x.t)}, hype ${dec(x.h)}`;d.append(b,sm);li.appendChild(d);
+  $('log').prepend(li);$('logEmpty').hidden=true;
+}
+
+/* video mode */
+let vid=null,ac=null,an=null,freq=null,prevF=null,runMax=0.05,hs=0.2,prevM=null;
+const mc=document.createElement('canvas');mc.width=32;mc.height=18;const mxc=mc.getContext('2d',{willReadFrequently:true});
+function videoHype(){
+  let low=0,flux=0;
+  if(an){an.getByteFrequencyData(freq);for(let i=0;i<12;i++)low+=freq[i];low/=12*255;for(let i=0;i<freq.length;i++){const d=freq[i]-prevF[i];if(d>0)flux+=d;prevF[i]=freq[i]}flux/=freq.length*255}
+  let mo=0;try{mxc.drawImage(vid,0,0,32,18);const p=mxc.getImageData(0,0,32,18).data,g=new Float32Array(576);for(let i=0;i<576;i++)g[i]=(p[i*4]+p[i*4+1]+p[i*4+2])/765;if(prevM){for(let i=0;i<576;i++)mo+=Math.abs(g[i]-prevM[i]);mo/=576}prevM=g}catch(e){}
+  const raw=0.55*low+0.3*Math.min(1,flux*10)+0.15*Math.min(1,mo*8);
+  runMax=Math.max(raw,runMax*0.998,0.02);hs=hs*0.88+(raw/runMax)*0.12;return clamp(hs,0,1);
+}
+function stopVideo(){if(vid){vid.pause();URL.revokeObjectURL(vid.src);vid=null}if(ac){try{ac.close()}catch(e){}ac=null;an=null}prevM=null;runMax=0.05;hs=0.2}
+function setSeg(on){document.querySelectorAll('.seg button').forEach(b=>b.disabled=!on)}
+$('vf').addEventListener('change',async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  const v=document.createElement('video');v.playsInline=true;v.preload='auto';v.src=URL.createObjectURL(f);
+  try{await new Promise((res,rej)=>{v.onloadeddata=res;v.onerror=rej;setTimeout(rej,15000)})}catch(err){URL.revokeObjectURL(v.src);status('Browserul nu poate citi acest video. Încearcă un MP4.');return}
+  stopVideo();vid=v;mode='video';reset(0);playing=false;
+  v.onended=()=>{playing=false;ended=true;setPlay();status('Clipul s-a terminat. Raportul e mai jos.')};
+  $('demo').hidden=false;setSeg(false);setPlay();status('Clip încărcat. Apasă Pornește și hype-ul se calculează live din sunet și mișcare.');
+});
+$('demo').addEventListener('click',()=>{stopVideo();mode='demo';reset(8);prefill();playing=!reduce;$('demo').hidden=true;setSeg(true);setPlay();status('')});
+
+/* controls */
+function setPlay(){$('play').textContent=playing?'Pauză':ended?'Rulează din nou':'Pornește'}
+$('play').addEventListener('click',async()=>{
+  if(mode==='demo'){if(ended){reset(0);prefill()}playing=!playing}
+  else if(vid){
+    if(playing){vid.pause();playing=false}
+    else{
+      if(ended){reset(0);vid.currentTime=0}
+      if(!ac){try{ac=new (window.AudioContext||window.webkitAudioContext)();const src=ac.createMediaElementSource(vid);an=ac.createAnalyser();an.fftSize=512;src.connect(an);an.connect(ac.destination);freq=new Uint8Array(an.frequencyBinCount);prevF=new Uint8Array(an.frequencyBinCount)}catch(e){an=null}}
+      if(ac)await ac.resume().catch(()=>{});
+      try{await vid.play();playing=true;status('')}catch(e){status('Clipul nu a pornit. Încearcă alt fișier.')}
+    }
+  }
+  setPlay();
+});
+$('restart').addEventListener('click',()=>{if(mode==='demo'){reset(0);prefill();playing=true}else if(vid){vid.pause();vid.currentTime=0;reset(0);playing=false}setPlay();status('')});
+document.querySelectorAll('.seg button').forEach(b=>b.addEventListener('click',()=>{speed=+b.dataset.v;document.querySelectorAll('.seg button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)))}));
+const setCap=v=>{rules.cap=clamp(v,1,10);$('capv').textContent=rules.cap};
+$('capm').addEventListener('click',()=>setCap(rules.cap-1));
+$('capp').addEventListener('click',()=>setCap(rules.cap+1));
+$('floor').addEventListener('change',e=>{rules.floor=Math.max(100,Math.round(+e.target.value)||300);e.target.value=rules.floor});
+$('block').addEventListener('change',e=>{rules.block=e.target.checked});
+
+/* downloads */
+let dl=null;const inClaude=!!(window.claude&&window.claude.use);
+if(inClaude){window.claude.use('downloads').then(x=>{dl=x}).catch(()=>{})}
+function saveFile(name,data,type){if(dl)return dl.save({filename:name,data});const u=URL.createObjectURL(new Blob([data],{type}));const l=document.createElement('a');l.href=u;l.download=name;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);return Promise.resolve()}
+$('csv').addEventListener('click',async()=>{
+  if((!dl&&inClaude)||!sold.length)return;
+  const rows=[['Timp','Piesa','Brand','Pret EUR','Hype']].concat(sold.map(x=>[mmss(x.t),x.song,x.b.n,x.price,x.h.toFixed(2)]));
+  const csv=rows.map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(',')).join('\n');
+  try{await saveFile('hypedrop-raport.csv',csv,'text/csv')}
+  catch(e){const code=e&&e.code;if(['unavailable','not_granted','capability_disabled','capability_removed','host_unavailable'].includes(code)){dl=null;$('csv').hidden=true}}
+});
+
+/* loop */
+let lastNow=performance.now(),lastUi=0;
+function tick(now){
+  requestAnimationFrame(tick);
+  const dt=Math.min(0.1,(now-lastNow)/1000);lastNow=now;
+  if(mode==='demo'){if(playing){t+=dt*speed;if(t>=LEN){t=LEN;playing=false;ended=true;setPlay()}}h=hypeAt(t)}
+  else if(vid){t=vid.currentTime;if(playing)h=videoHype()}
+  if(playing&&(!hist.length||hist[hist.length-1].t<t-0.05)){hist.push({t,h});while(hist.length&&hist[0].t<t-WIN-2)hist.shift()}
+  if(playing)events();
+  if(act&&t>act.until)act=null;
+  drawStage();drawChart();island();
+  if(snap&&t>=snap.at)takeSnap();
+  if(now-lastUi>120){ui();lastUi=now}
+}
+readCols();reset(8);prefill();setPlay();ui();requestAnimationFrame(tick);
+}
+</script>
+</body>
+</html>
