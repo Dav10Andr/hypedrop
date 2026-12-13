@@ -4,7 +4,7 @@ html,body{margin:0;background:var(--bg);color:var(--ink)}
 body{font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
 .d{font-family:Anton,"Bebas Neue",Impact,"Arial Narrow",sans-serif;font-weight:400;text-transform:uppercase;line-height:.92;letter-spacing:-.01em;margin:0}
 .g{color:var(--g)}
-.btn{font:700 14px/1 Inter,system-ui,sans-serif;text-transform:uppercase;letter-spacing:.03em;min-height:48px;padding:0 24px;border-radius:999px;border:1px solid rgba(255,255,255,.15);background:var(--card2);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:box-shadow .2s,background .2s,transform .1s}
+.btn{font:700 14px/1 Inter,system-ui,sans-serif;text-transform:uppercase;letter-spacing:.03em;min-height:48px;padding:0 24px;border-radius:999px;border:1px solid rgba(255,255,255,.15);background:var(--card2);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;touch-action:manipulation;transition:box-shadow .2s,background .2s,transform .1s}
 .btn:active{transform:scale(.98)}
 .btn{text-decoration:none}
 .btn.p{background:var(--g);color:#0d0d0d;border-color:var(--g)}

@@ -7,10 +7,10 @@
 <title>HypeDrop bid</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=4">
 <style>
 :root{--bg:#050506;--dock:#0b0b0d;--won-bg:#050506;--won-stage-opacity:.8}
-html,body{background:var(--bg);transition:background .6s cubic-bezier(.76,0,.24,1),color .6s}
+html,body{background:var(--bg);touch-action:manipulation;transition:background .6s cubic-bezier(.76,0,.24,1),color .6s}
 /* dotted live stage, drawn by js/stage-dots.js */
 #stage{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;transition:opacity .6s cubic-bezier(.76,0,.24,1)}
 body[data-view=live] #stage{opacity:.16}
